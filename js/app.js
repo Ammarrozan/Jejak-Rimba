@@ -80,17 +80,81 @@
       '<div class="papan-layout">' +
       '<div class="board-wrap" id="board"></div>' +
       '<div class="panel" id="panel"><p class="panel-narasi">' + t.narasi.replace("{tokoh}", lv.tokoh) + "</p>" +
+      '<div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>' +
       '<div id="prog-host"></div></div>' +
       "</div>";
     JR.board = new JR.Board($("#board"), lv);
-    JR.program = new JR.Program($("#prog-host"), lv);
+    JR.program = new JR.Program($("#prog-host"), lv, {
+      onChange: function () { if (JR.board && !(JR.program && JR.program.busy)) { JR.board.reset(); JR.feedback(null); } },
+      onReset: function () { JR.board.reset(); JR.program.mark(null); JR.feedback(null); }
+    });
     $('.screen[data-screen="papan"]').setAttribute("data-title", "Misi " + (JR.LEVELS.indexOf(lv) + 1));
     JR.show("papan");
   };
 
   document.addEventListener("jr:screen", function (e) {
     if (e.detail.name === "peta") JR.renderPeta();
+    if (e.detail.name !== "papan" && JR.board) { JR.board.stop(); if (JR.program) JR.program.setBusy(false); }
   });
+
+  /** Lama satu langkah animasi (ms). Pengaturan "lambat" menyusul di langkah 11–12. */
+  JR.stepMs = function () {
+    return state.lambat ? Math.round(JR.STEP_MS * 1.6) : JR.STEP_MS;
+  };
+
+  function namaTokoh(lv) { return lv.tokoh === "orangutan" ? "Orangutan" : "Badak"; }
+
+  /** Kotak umpan balik di panel. kind: "success" | "incomplete" | "collision" | "info" | null (sembunyikan). */
+  JR.feedback = function (kind, text) {
+    var box = $("#feedback");
+    if (!box) return;
+    if (!kind) { box.hidden = true; box.className = "feedback"; return; }
+    box.className = "feedback feedback-" + kind;
+    box.textContent = text;
+    box.hidden = false;
+  };
+
+  /** Pesan untuk setiap hasil engine (Bagian 6.2 spesifikasi). */
+  JR.pesanHasil = function (res, lv, program) {
+    var tokoh = namaTokoh(lv);
+    if (res.outcome === "success") return "Hore! " + tokoh + " sampai di bintang!";
+    if (res.outcome === "incomplete") {
+      var last = res.steps.length ? res.steps[res.steps.length - 1] : { x: lv.start[0], y: lv.start[1] };
+      var lewat = res.steps.some(function (s) { return s.x === lv.target[0] && s.y === lv.target[1]; });
+      if (lewat && (last.x !== lv.target[0] || last.y !== lv.target[1]))
+        return "Wah, " + tokoh.toLowerCase() + " melewati bintang! Harus berhenti tepat di bintang.";
+      return "Hampir! " + tokoh + " belum sampai di bintang. Tambah atau ganti kepingnya.";
+    }
+    // collision: keluar papan atau menabrak pohon
+    var from = res.steps.length ? res.steps[res.steps.length - 1] : { x: lv.start[0], y: lv.start[1] };
+    var d = JR.DELTA[program[res.at]], nx = from.x + d[0], ny = from.y + d[1];
+    var keluar = nx < 0 || ny < 0 || nx >= JR.SIZE || ny >= JR.SIZE;
+    return keluar ? "Aduh, " + tokoh.toLowerCase() + " keluar dari papan! Cek keping ke-" + (res.at + 1) + "."
+                  : "Aduh, menabrak pohon! Cek keping ke-" + (res.at + 1) + ".";
+  };
+
+  /** Jalankan program di papan: animasi, sorot keping, lalu umpan balik. */
+  JR.runProgram = function () {
+    var P = JR.program, B = JR.board, lv = state.level;
+    if (!P || !B || P.busy) return;
+    var program = P.commands();
+    if (!program.length) return;
+    if (program.indexOf(null) >= 0) {
+      JR.feedback("info", "Isi dulu semua tanda tanya, ya.");
+      return;
+    }
+    var res = JR.run(lv, program);
+    B.reset();
+    JR.feedback(null);
+    P.setBusy(true);
+    B.animate(res, program, function (i) { P.mark(i); }, function () {
+      P.setBusy(false);
+      P.mark(res.outcome === "collision" ? res.at : null, "is-crash");
+      JR.feedback(res.outcome, JR.pesanHasil(res, lv, program));
+      if (res.outcome === "success") B.confetti();
+      document.dispatchEvent(new CustomEvent("jr:result", { detail: { level: lv, program: program, result: res } }));
+    });
+  };
 
   // Satu pendengar klik untuk semua tombol navigasi
   document.addEventListener("click", function (e) {

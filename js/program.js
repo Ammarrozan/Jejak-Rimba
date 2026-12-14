@@ -46,6 +46,7 @@
       '<div class="prog-actions">' +
       '<button type="button" class="btn btn-primary btn-run" data-prog="run" disabled>' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Jalankan</button>' +
+      '<button type="button" class="btn btn-ghost" data-prog="reset">Ulang</button>' +
       '<button type="button" class="btn btn-ghost" data-prog="clear">Hapus semua</button>' +
       "</div>";
 
@@ -61,7 +62,11 @@
       var del = e.target.closest("[data-del]");
       if (del) return self.removeAt(Number(del.getAttribute("data-del")));
       var act = e.target.closest("[data-prog]");
-      if (act && act.getAttribute("data-prog") === "clear") return self.clear();
+      if (!act) return;
+      var a = act.getAttribute("data-prog");
+      if (a === "clear") return self.clear();
+      if (a === "run" && JR.runProgram) return JR.runProgram();
+      if (a === "reset" && self.opts.onReset) return self.opts.onReset();
     });
 
     this.render();
@@ -132,6 +137,20 @@
   Program.prototype.setItems = function (items) {
     this.items = items;
     this.render();
+  };
+
+  /** Kunci semua input selama program dijalankan. */
+  Program.prototype.setBusy = function (busy) {
+    this.busy = busy;
+    this.host.classList.toggle("is-busy", busy);
+    var btns = this.host.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) btns[i].disabled = busy;
+    if (!busy) {
+      var n = this.items.filter(function (it) { return it.cmd !== null; }).length;
+      this.host.querySelector(".btn-run").disabled = n === 0;
+      var locked = this.row.querySelectorAll(".is-locked .keping");
+      for (var k = 0; k < locked.length; k++) locked[k].disabled = true;
+    }
   };
 
   /** Tandai keping yang sedang dijalankan / yang menabrak (dipakai langkah 5). */

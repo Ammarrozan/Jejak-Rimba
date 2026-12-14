@@ -58,8 +58,73 @@
 
   /** Kembalikan bidak ke petak mulai, menghadap kanan. */
   Board.prototype.reset = function () {
+    this.stop();
     this.place(this.lv.start[0], this.lv.start[1], "kanan");
     this.el.classList.remove("is-crash", "is-win");
+  };
+
+  /** Hentikan animasi yang sedang berjalan (mis. saat pindah layar). */
+  Board.prototype.stop = function () {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  };
+
+  /**
+   * Animasikan hasil JR.run langkah demi langkah.
+   * onStep(i)  dipanggil sebelum bidak bergerak karena keping ke-i
+   * done()     dipanggil setelah langkah terakhir (dan setelah efek tabrakan)
+   */
+  Board.prototype.animate = function (result, program, onStep, done) {
+    var self = this, i = 0, ms = JR.stepMs();
+    this.stop();
+    this.pawn.style.transitionDuration = ms + "ms";
+
+    function next() {
+      if (i < result.steps.length) {
+        var st = result.steps[i];
+        onStep(st.at);
+        self.place(st.x, st.y, st.cmd);
+        i++;
+        self.timer = setTimeout(next, ms);
+        return;
+      }
+      if (result.outcome === "collision") {
+        onStep(result.at);
+        self.bump(program[result.at]);
+        self.timer = setTimeout(done, ms + 150);
+        return;
+      }
+      if (result.outcome === "success") self.el.classList.add("is-win");
+      done();
+    }
+    this.timer = setTimeout(next, 120);
+  };
+
+  /** Efek menabrak: bidak maju sedikit ke arah keping lalu memantul kembali dan bergoyang. */
+  Board.prototype.bump = function (cmd) {
+    var d = JR.DELTA[cmd] || [0, 0], x = this.pose.x, y = this.pose.y, self = this;
+    if (cmd === "kiri" || cmd === "kanan") this.place(x, y, cmd);
+    this.pawn.style.transform = "translate(" + (x + d[0] * 0.3) * CELL + "px," + (y + d[1] * 0.3) * CELL + "px)";
+    setTimeout(function () {
+      self.pawn.style.transform = "translate(" + x * CELL + "px," + y * CELL + "px)";
+      self.el.classList.add("is-crash");
+    }, 180);
+  };
+
+  /** Hujan konfeti ringan di atas papan saat berhasil. */
+  Board.prototype.confetti = function () {
+    var colors = ["#FFC83D", "#2E7D4F", "#2F80ED", "#F2994A", "#9B51E0"], box = document.createElement("div");
+    box.className = "confetti";
+    for (var i = 0; i < 28; i++) {
+      var c = document.createElement("span");
+      c.style.left = Math.random() * 100 + "%";
+      c.style.background = colors[i % colors.length];
+      c.style.animationDelay = Math.random() * 0.4 + "s";
+      c.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+      box.appendChild(c);
+    }
+    this.el.appendChild(box);
+    setTimeout(function () { box.remove(); }, 2200);
   };
 
   JR.Board = Board;
