@@ -3,8 +3,11 @@
  * Model: items = [{ cmd: "atas"|"bawah"|"kiri"|"kanan"|null, locked: boolean }]
  *  - cmd null  = slot kosong bertanda "?" (dipakai tahap Lengkapi)
  *  - locked    = keping bawaan yang tidak boleh dihapus/diganti (dipakai tahap Lengkapi)
- * Input: ketuk keping palet untuk menambah, ketuk keping program untuk menghapus,
- * papan ketik (panah menambah, Backspace menghapus keping terakhir).
+ * Input:
+ *  - ketuk keping palet = tambah, ketuk keping program = hapus
+ *  - seret (Pointer Events: mouse, jari, pena) dari palet ke baris program = sisipkan di posisi jatuh;
+ *    seret keping program = pindah urutan; seret keluar baris = hapus
+ *  - papan ketik: panah menambah, Backspace menghapus keping terakhir
  */
 (function () {
   "use strict";
@@ -57,7 +60,12 @@
     var self = this;
     host.addEventListener("click", function (e) {
       if (self.busy) return;
+      // ketuk/seret dengan pointer sudah ditangani di pointerup; klik susulan diabaikan.
+      // Klik dari papan ketik (Enter/Spasi pada tombol yang difokus) tetap diproses.
+      var pointerHandled = Date.now() < (self.suppressUntil || 0);
       var add = e.target.closest("[data-add]");
+      if (add && pointerHandled) return;
+      if (e.target.closest("[data-del]") && pointerHandled) return;
       if (add) return self.add(add.getAttribute("data-add"));
       var del = e.target.closest("[data-del]");
       if (del) return self.removeAt(Number(del.getAttribute("data-del")));
@@ -69,6 +77,7 @@
       if (a === "reset" && self.opts.onReset) return self.opts.onReset();
     });
 
+    initDrag(this);
     this.render();
   }
 
@@ -133,6 +142,36 @@
     this.render();
   };
 
+  /** Sisipkan keping di posisi i (mode biasa). */
+  Program.prototype.insertAt = function (i, cmd) {
+    if (this.isFixed()) return this.add(cmd);
+    if (this.items.length >= JR.MAX_TILES) return this.add(cmd); // memunculkan pesan "penuh"
+    i = Math.max(0, Math.min(i, this.items.length));
+    this.items.splice(i, 0, { cmd: cmd, locked: false });
+    this.render(i);
+  };
+
+  /** Pindahkan keping dari indeks `from` ke posisi sisip `to` (mode biasa). */
+  Program.prototype.move = function (from, to) {
+    var it = this.items[from];
+    if (!it || it.locked) return;
+    this.items.splice(from, 1);
+    if (to > from) to--;
+    to = Math.max(0, Math.min(to, this.items.length));
+    this.items.splice(to, 0, it);
+    this.render(to);
+  };
+
+  /** Isi slot ke-i (tahap Lengkapi): slot "?" atau keping isian yang sudah ada. */
+  Program.prototype.fillAt = function (i, cmd) {
+    var it = this.items[i];
+    if (!it || it.locked || it.filled === undefined) return false;
+    it.cmd = cmd;
+    it.filled = true;
+    this.render(i);
+    return true;
+  };
+
   /** Isi awal program (dipakai tahap Lengkapi). */
   Program.prototype.setItems = function (items) {
     this.items = items;
@@ -181,6 +220,143 @@
     runBtn.disabled = this.busy || n === 0 || typeof JR.runProgram !== "function";
     if (this.opts.onChange) this.opts.onChange(this.items);
   };
+
+  /* =====================================================
+     Drag and drop (Pointer Events)
+     ===================================================== */
+  var DRAG_PX = 8; // gerakan minimal sebelum dianggap menyeret (di bawahnya = ketuk)
+
+  function initDrag(P) {
+    var d = null; // status seret yang sedang berlangsung
+
+    P.host.addEventListener("pointerdown", function (e) {
+      if (P.busy || (e.pointerType === "mouse" && e.button !== 0)) return;
+      var el = e.target.closest("[data-add], [data-del]");
+      if (!el || el.disabled) return;
+      var fromIndex = el.hasAttribute("data-del") ? Number(el.getAttribute("data-del")) : -1;
+      d = {
+        id: e.pointerId, el: el, x0: e.clientX, y0: e.clientY, active: false,
+        from: fromIndex,
+        cmd: fromIndex >= 0 ? P.items[fromIndex].cmd : el.getAttribute("data-add")
+      };
+    });
+
+    window.addEventListener("pointermove", function (e) {
+      if (!d || e.pointerId !== d.id) return;
+      if (!d.active) {
+        if (Math.abs(e.clientX - d.x0) + Math.abs(e.clientY - d.y0) < DRAG_PX) return;
+        start(e);
+      }
+      e.preventDefault();
+      moveGhost(e.clientX, e.clientY);
+      showTarget(findTarget(e.clientX, e.clientY));
+    }, { passive: false });
+
+    window.addEventListener("pointerup", function (e) {
+      if (!d || e.pointerId !== d.id) return;
+      if (d.active) drop(findTarget(e.clientX, e.clientY));
+      else tap();
+      P.suppressUntil = Date.now() + 600;
+      end();
+    });
+    window.addEventListener("pointercancel", function (e) {
+      if (d && e.pointerId === d.id) end();
+    });
+
+    function start(e) {
+      d.active = true;
+      var r = d.el.getBoundingClientRect();
+      d.ghost = d.el.cloneNode(true);
+      d.ghost.className += " keping-ghost";
+      d.ghost.removeAttribute("data-add");
+      d.ghost.removeAttribute("data-del");
+      d.ghost.style.width = r.width + "px";
+      d.ghost.style.height = r.height + "px";
+      d.dx = r.width / 2; d.dy = r.height / 2;
+      document.body.appendChild(d.ghost);
+      d.el.classList.add("is-dragging");
+      document.body.classList.add("is-dragging-keping");
+      moveGhost(e.clientX, e.clientY);
+    }
+
+    function moveGhost(x, y) {
+      d.ghost.style.transform = "translate(" + (x - d.dx) + "px," + (y - d.dy) + "px) scale(1.08)";
+    }
+
+    /**
+     * Cari tujuan jatuh:
+     *  { kind: "fill", index }   di atas slot isian (tahap Lengkapi)
+     *  { kind: "insert", index } di dalam baris program (mode biasa), sisip sebelum `index`
+     *  { kind: "out" }           di luar baris program
+     */
+    function findTarget(x, y) {
+      var row = P.row.getBoundingClientRect();
+      var inRow = x >= row.left - 12 && x <= row.right + 12 && y >= row.top - 12 && y <= row.bottom + 12;
+      if (!inRow) return { kind: "out" };
+      var slots = P.row.querySelectorAll(".prog-slot:not(.is-next)");
+      if (P.isFixed()) {
+        for (var i = 0; i < slots.length; i++) {
+          var r = slots[i].getBoundingClientRect();
+          if (x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6) {
+            var it = P.items[i];
+            if (it && !it.locked && it.filled !== undefined) return { kind: "fill", index: i };
+          }
+        }
+        return { kind: "none" };
+      }
+      // urutan baca: baris demi baris, kiri ke kanan
+      for (var k = 0; k < slots.length; k++) {
+        var b = slots[k].getBoundingClientRect();
+        if (y < b.top - 4) return { kind: "insert", index: k };              // di baris sebelumnya
+        if (y <= b.bottom + 4 && x < b.left + b.width / 2) return { kind: "insert", index: k };
+      }
+      return { kind: "insert", index: slots.length };
+    }
+
+    function showTarget(t) {
+      var slots = P.row.querySelectorAll(".prog-slot");
+      for (var i = 0; i < slots.length; i++) slots[i].classList.remove("drop-before", "drop-fill");
+      P.row.classList.toggle("drop-end", t.kind === "insert" && t.index >= P.items.length);
+      P.row.classList.toggle("is-drop", t.kind === "insert" || t.kind === "fill");
+      if (t.kind === "insert" && slots[t.index] && t.index < P.items.length) slots[t.index].classList.add("drop-before");
+      if (t.kind === "fill" && slots[t.index]) slots[t.index].classList.add("drop-fill");
+      d.ghost.classList.toggle("is-remove", t.kind === "out" && d.from >= 0);
+    }
+
+    function drop(t) {
+      var fromProg = d.from >= 0;
+      if (t.kind === "fill") {
+        if (fromProg && d.from !== t.index) {
+          var src = P.items[d.from];
+          P.fillAt(t.index, d.cmd);
+          if (src && src.filled) { src.cmd = null; src.filled = false; P.render(t.index); }
+        } else if (!fromProg) P.fillAt(t.index, d.cmd);
+      } else if (t.kind === "insert") {
+        if (fromProg) P.move(d.from, t.index);
+        else P.insertAt(t.index, d.cmd);
+      } else if (t.kind === "out" && fromProg) {
+        P.removeAt(d.from);
+      }
+    }
+
+    /** Ketuk (tanpa seret): palet = tambah, keping program = hapus. */
+    function tap() {
+      if (d.from >= 0) P.removeAt(d.from);
+      else P.add(d.cmd);
+    }
+
+    function end() {
+      if (d && d.active) {
+        if (d.ghost) d.ghost.remove();
+        d.el.classList.remove("is-dragging");
+        document.body.classList.remove("is-dragging-keping");
+        P.row.classList.remove("drop-end", "is-drop");
+        var slots = P.row.querySelectorAll(".prog-slot");
+        for (var i = 0; i < slots.length; i++) slots[i].classList.remove("drop-before", "drop-fill");
+      }
+      d = null;
+    }
+  }
 
   JR.Program = Program;
 })();
