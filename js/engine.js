@@ -1,7 +1,7 @@
 /*
  * Jejak Rimba — engine papan (murni, tanpa DOM).
- * Diadaptasi dari engine papan virtual situs BUMILOGI (web/lib/board.ts, ditulis oleh Danis / admir4ljoni),
- * diport ke JavaScript vanilla. Aturannya sama dengan papan fisik klik-klak:
+ * Diambil dari papan koding virtual situs BUMILOGI (bumilogi.vercel.app),
+ * ditulis ulang ke JavaScript vanilla. Aturannya sama dengan papan fisik klik-klak:
  *  - papan 6x6, x 0–5 (kiri→kanan), y 0–5 (atas→bawah)
  *  - 4 keping: atas, bawah, kiri, kanan; tiap keping memindah bidak 1 petak; tidak ada belok/perulangan
  *  - maksimal 18 keping

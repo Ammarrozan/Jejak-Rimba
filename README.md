@@ -50,7 +50,7 @@ js/app.js           navigasi, alur misi, bintang, bantuan
 ## Pengembang dan kredit
 
 - **Pengembang:** Ammar Rozan Annafi (K3524043), Pendidikan Teknik Informatika dan Komputer, FKIP Universitas Sebelas Maret. Media ini dikembangkan untuk mata kuliah **Teknologi Pembelajaran** sebagai bagian dari program **WIBAWA UNS 2026 – BUMILOGI**.
-- **Engine papan:** aturan papan dan logika `run()`/`solve()` diadaptasi dari engine papan virtual situs BUMILOGI (`web/lib/board.ts`) yang ditulis oleh **Danis ([@admir4ljoni](https://github.com/admir4ljoni))**, lalu ditulis ulang ke JavaScript murni. Halaman papan virtual di situs tersebut dikerjakan oleh Ammar.
+- **Engine papan:** aturan papan dan logika `run()`/`solve()` diambil dari papan koding virtual di situs [BUMILOGI](https://bumilogi.vercel.app), lalu ditulis ulang ke JavaScript murni.
 - **Produk fisik:** klik-klak Set Rimba oleh tim BUMILOGI.
 - **Alat bantu:** pengembangan dibantu AI generatif (Claude) untuk penyusunan dan pengujian kode. Seluruh keputusan desain, isi, dan pengujian akhir menjadi tanggung jawab pengembang.
 

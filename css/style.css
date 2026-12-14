@@ -88,6 +88,14 @@ main { max-width: 1280px; margin: 0 auto; padding: 16px; }
 .prose { max-width: 72ch; }
 .prose p, .prose li { margin: 0 0 0.8em; }
 
+/* halaman pendamping: isi di tengah layar */
+.screen[data-screen="tujuan"], .screen[data-screen="panduan"], .screen[data-screen="rekap"],
+.screen[data-screen="pengaturan"], .screen[data-screen="tentang"] { max-width: 880px; margin: 0 auto; }
+.screen[data-screen="tujuan"] .screen-title, .screen[data-screen="panduan"] .screen-title, .screen[data-screen="rekap"] .screen-title,
+.screen[data-screen="pengaturan"] .screen-title, .screen[data-screen="tentang"] .screen-title { text-align: center; }
+.screen[data-screen="tujuan"] .prose, .screen[data-screen="panduan"] .prose, .screen[data-screen="tentang"] .prose { max-width: none; }
+.screen[data-screen="pengaturan"] .setelan { margin-left: auto; margin-right: auto; }
+
 /* ---------- tombol ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
