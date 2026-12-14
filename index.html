@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Jejak Rimba: media pembelajaran pendamping klik-klak Set Rimba untuk mengenalkan algoritma pada anak usia 4–6 tahun.">
+  <meta name="theme-color" content="#2E7D4F">
+  <title>Jejak Rimba</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="mode-anak">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" data-action="back" aria-label="Kembali" title="Kembali">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <button type="button" class="icon-btn" data-go="beranda" aria-label="Beranda" title="Beranda">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" /></svg>
+      </button>
+    </div>
+    <p class="topbar-title" id="topbar-title">Jejak Rimba</p>
+    <div class="topbar-right">
+      <span class="mode-badge only-pendamping">Mode Pendamping</span>
+      <button type="button" class="icon-btn only-pendamping" data-go="pengaturan" aria-label="Pengaturan" title="Pengaturan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- Beranda -->
+    <section class="screen" data-screen="beranda" data-title="Jejak Rimba">
+      <div class="hero">
+        <svg class="hero-art" viewBox="0 0 200 140" aria-hidden="true">
+          <rect x="8" y="104" width="184" height="16" rx="8" fill="#CDE8D5" />
+          <ellipse cx="96" cy="82" rx="56" ry="30" fill="#7C8B86" />
+          <ellipse cx="146" cy="70" rx="22" ry="18" fill="#7C8B86" />
+          <path d="M162 60l14-12-4 18z" fill="#E9E2D0" />
+          <circle cx="150" cy="65" r="3" fill="#1F2A24" />
+          <rect x="60" y="100" width="12" height="16" rx="4" fill="#6A7873" />
+          <rect x="112" y="100" width="12" height="16" rx="4" fill="#6A7873" />
+          <path d="M100 20l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="#FFC83D" />
+        </svg>
+        <h1 class="hero-title">Jejak Rimba</h1>
+        <p class="hero-sub">Susun langkah, bawa badak ke bintang!</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary btn-xl" data-action="mode-anak">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
+            Main
+          </button>
+          <button type="button" class="btn btn-ghost" data-action="mode-pendamping">Untuk Guru &amp; Orang Tua</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu Pendamping -->
+    <section class="screen" data-screen="menu-pendamping" data-title="Guru &amp; Orang Tua" hidden>
+      <h1 class="screen-title">Untuk Guru &amp; Orang Tua</h1>
+      <p class="lead">Jejak Rimba adalah pendamping permainan fisik klik-klak Set Rimba. Pilih menu di bawah.</p>
+      <div class="menu-grid">
+        <button type="button" class="menu-card" data-go="peta"><strong>Peta Misi</strong><span>Semua misi terbuka di mode ini</span></button>
+        <button type="button" class="menu-card" data-go="tujuan"><strong>Tujuan Pembelajaran</strong><span>Apa yang dilatih</span></button>
+        <button type="button" class="menu-card" data-go="panduan"><strong>Panduan</strong><span>Cara memakai di kelas dan di rumah</span></button>
+        <button type="button" class="menu-card" data-go="rekap"><strong>Rekap</strong><span>Bintang per misi dan skor kuis</span></button>
+        <button type="button" class="menu-card" data-go="pengaturan"><strong>Pengaturan</strong><span>Suara, narasi, layar besar</span></button>
+        <button type="button" class="menu-card" data-go="tentang"><strong>Tentang</strong><span>Pengembang dan kredit</span></button>
+      </div>
+    </section>
+
+    <!-- Peta Misi -->
+    <section class="screen" data-screen="peta" data-title="Peta Misi" hidden>
+      <h1 class="screen-title">Peta Misi</h1>
+      <div id="peta-misi" class="peta"></div>
+    </section>
+
+    <!-- Papan -->
+    <section class="screen" data-screen="papan" data-title="Misi" hidden>
+      <div id="papan-root"></div>
+    </section>
+
+    <!-- Hasil Misi -->
+    <section class="screen" data-screen="hasil" data-title="Hore!" hidden>
+      <div id="hasil-root"></div>
+    </section>
+
+    <!-- Kuis -->
+    <section class="screen" data-screen="kuis" data-title="Kuis" hidden>
+      <div id="kuis-root"></div>
+    </section>
+
+    <!-- Tujuan -->
+    <section class="screen" data-screen="tujuan" data-title="Tujuan Pembelajaran" hidden>
+      <h1 class="screen-title">Tujuan Pembelajaran</h1>
+      <div id="tujuan-root" class="prose"></div>
+    </section>
+
+    <!-- Panduan -->
+    <section class="screen" data-screen="panduan" data-title="Panduan" hidden>
+      <h1 class="screen-title">Panduan Guru &amp; Orang Tua</h1>
+      <div id="panduan-root" class="prose"></div>
+    </section>
+
+    <!-- Rekap -->
+    <section class="screen" data-screen="rekap" data-title="Rekap" hidden>
+      <h1 class="screen-title">Rekap Belajar</h1>
+      <div id="rekap-root"></div>
+    </section>
+
+    <!-- Pengaturan -->
+    <section class="screen" data-screen="pengaturan" data-title="Pengaturan" hidden>
+      <h1 class="screen-title">Pengaturan</h1>
+      <div id="pengaturan-root"></div>
+    </section>
+
+    <!-- Tentang -->
+    <section class="screen" data-screen="tentang" data-title="Tentang" hidden>
+      <h1 class="screen-title">Tentang Jejak Rimba</h1>
+      <div class="prose">
+        <p>Jejak Rimba adalah media pembelajaran berbasis web pendamping permainan fisik <strong>klik-klak Set Rimba</strong> dari BUMILOGI, untuk mengenalkan algoritma (urutan dan arah) pada anak usia 4–6 tahun.</p>
+        <p><strong>Pengembang:</strong> Ammar Rozan Annafi (K3524043), Pendidikan Teknik Informatika dan Komputer, FKIP Universitas Sebelas Maret.</p>
+        <p><strong>Kredit:</strong> aturan papan dan logika engine diadaptasi dari engine papan virtual situs BUMILOGI yang ditulis oleh Danis (admir4ljoni). Halaman papan virtual di situs tersebut dikerjakan oleh Ammar (Ammarrozan).</p>
+        <p class="muted">Versi 0.1</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/engine.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
