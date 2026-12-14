@@ -151,6 +151,35 @@ main { max-width: 1280px; margin: 0 auto; padding: 16px; }
 }
 .peta-misi-judul { font-size: 0.8em; font-weight: 600; text-align: center; }
 
+/* bintang */
+.stars { display: inline-flex; gap: 2px; }
+.stars svg { width: 20px; height: 20px; }
+.stars svg.on { fill: var(--kuning); stroke: #D9A400; stroke-width: 1; }
+.stars svg.off { fill: #DDE7E1; }
+.stars-big svg { width: 72px; height: 72px; }
+.stars-big svg.on { animation: muncul 0.4s ease-out backwards; }
+.stars-big svg:nth-child(2) { animation-delay: 0.2s; }
+.stars-big svg:nth-child(3) { animation-delay: 0.4s; }
+@keyframes muncul { from { transform: scale(0); } 70% { transform: scale(1.2); } }
+
+.peta-misi.is-locked { background: #EEF1EF; color: var(--teks-redup); box-shadow: none; cursor: not-allowed; }
+.peta-misi.is-locked .peta-misi-no { background: #DDE3DF; }
+.peta-misi.is-locked .peta-misi-no svg { width: 50%; height: 50%; fill: none; stroke: var(--teks-redup); stroke-width: 2.4; }
+.peta-misi.is-next { outline: 4px solid var(--kuning); outline-offset: 2px; animation: ajak 1.6s ease-in-out infinite; }
+@keyframes ajak { 50% { transform: translateY(-3px); } }
+
+/* ---------- hasil misi ---------- */
+.hasil { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 16px 0 32px; }
+.hasil-title { margin: 0; font-size: 2em; color: var(--hijau-tua); }
+.hasil-sub { margin: 0; color: var(--teks-redup); }
+.hasil-fisik {
+  display: flex; align-items: center; gap: 16px; max-width: 520px; padding: 14px 18px; text-align: left;
+  border-radius: var(--radius); background: var(--putih); border: 2px solid var(--hijau-garis);
+}
+.hasil-fisik svg { width: 120px; flex: none; }
+.hasil-fisik p { margin: 0; }
+.hasil-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 8px; }
+
 /* ---------- papan ---------- */
 .papan-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .papan-judul { margin: 0; font-size: 1.25em; color: var(--hijau-tua); }
@@ -174,6 +203,12 @@ main { max-width: 1280px; margin: 0 auto; padding: 16px; }
   background: var(--putih); border: 2px solid var(--hijau-garis);
 }
 .panel-narasi { margin: 0; font-weight: 600; }
+.panel-top { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.btn-bantuan { flex: none; background: #FFF6DA; color: #6B5200; border: 2px solid var(--kuning); min-width: 48px; }
+.btn-bantuan svg { fill: none; stroke: currentColor; stroke-width: 2; width: 1.3em; height: 1.3em; }
+body.mode-anak .only-pendamping-inline { display: none; }
+.keping.is-flash { animation: kilat 0.5s ease-in-out 3; }
+@keyframes kilat { 50% { transform: scale(1.12); box-shadow: 0 0 0 6px var(--kuning); } }
 
 /* ---------- keping, baris program, palet ---------- */
 .panel { display: grid; gap: 14px; }

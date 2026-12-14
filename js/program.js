@@ -181,6 +181,13 @@
     this.render();
   };
 
+  /** Sorot keping palet sebentar (dipakai Bantuan). */
+  Program.prototype.flash = function (cmd) {
+    var el = this.host.querySelector('[data-add="' + cmd + '"]');
+    if (!el) return;
+    el.classList.remove("is-flash"); void el.offsetWidth; el.classList.add("is-flash");
+  };
+
   /** Kunci semua input selama program dijalankan. */
   Program.prototype.setBusy = function (busy) {
     this.busy = busy;
