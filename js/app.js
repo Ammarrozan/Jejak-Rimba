@@ -312,9 +312,9 @@
     if (e.detail.name !== "papan" && JR.board) { JR.board.stop(); if (JR.program) JR.program.setBusy(false); }
   });
 
-  /** Lama satu langkah animasi (ms). Pengaturan "lambat" menyusul di langkah 11–12. */
+  /** Lama satu langkah animasi (ms); pengaturan "Animasi lambat" memperpanjangnya. */
   JR.stepMs = function () {
-    return state.lambat ? Math.round(JR.STEP_MS * 1.6) : JR.STEP_MS;
+    return JR.store.setting("lambat") ? Math.round(JR.STEP_MS * 1.6) : JR.STEP_MS;
   };
 
   function namaTokoh(lv) { return lv.tokoh === "orangutan" ? "Orangutan" : "Badak"; }
