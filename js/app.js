@@ -58,6 +58,22 @@
   }
   JR.syncSuara = syncSuara;
 
+  /** Layar penuh (Fullscreen API). Tombol hanya tampil bila peramban mendukung. */
+  JR.toggleFullscreen = function (force) {
+    var d = document, el = d.documentElement;
+    var isFs = !!(d.fullscreenElement || d.webkitFullscreenElement);
+    var want = force === undefined ? !isFs : force;
+    try {
+      if (want && !isFs) (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+      else if (!want && isFs) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    } catch (e) { /* abaikan */ }
+  };
+  function syncFullscreen() {
+    document.body.classList.toggle("is-fullscreen", !!(document.fullscreenElement || document.webkitFullscreenElement));
+  }
+  document.addEventListener("fullscreenchange", syncFullscreen);
+  document.addEventListener("webkitfullscreenchange", syncFullscreen);
+
   JR.setMode = function (mode) {
     state.mode = mode === "pendamping" ? "pendamping" : "anak";
     document.body.classList.toggle("mode-anak", state.mode === "anak");
@@ -403,6 +419,7 @@
       case "dengar": return JR.Quiz.ulangiSuara();
       case "dengar-misi": return state.level && JR.speak(narasiMisi(state.level));
       case "suara": return JR.toggleSuara();
+      case "fullscreen": return JR.toggleFullscreen();
       case "kuis-lanjut": return JR.Quiz.lanjut();
       case "kuis-ulang": return JR.Quiz.start();
       case "mode-anak": JR.setMode("anak"); return JR.show("peta");
@@ -424,6 +441,9 @@
   });
 
   document.addEventListener("DOMContentLoaded", function () {
+    var el = document.documentElement;
+    document.body.classList.toggle("fs-ok", !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+      !!(el.requestFullscreen || el.webkitRequestFullscreen));
     syncSuara();
     JR.setMode("anak");
     JR.show("beranda", false);

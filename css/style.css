@@ -29,7 +29,6 @@
 }
 
 body.mode-pendamping { --fs: 18px; --tap: 48px; }
-body.layar-besar { --tap: 96px; --fs: 26px; --topbar-h: 80px; }
 
 * { box-sizing: border-box; }
 
@@ -320,7 +319,6 @@ body.mode-anak .palet-label { font-size: 0.75em; }
 .prog-actions .btn-run { flex: 1; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-body.layar-besar .keping { --k: 72px; }
 
 /* ---------- tahap Tiru: contoh & bidak bayangan ---------- */
 .contoh { padding: 10px; border-radius: var(--radius-sm); background: #EEF4FF; border: 2px dashed #9EC2F7; }
@@ -374,8 +372,6 @@ body.is-dragging-keping, body.is-dragging-keping * { cursor: grabbing !important
 }
 @keyframes jatuh { to { top: 105%; opacity: 0.2; } }
 
-body.layar-besar .papan-layout { grid-template-columns: minmax(0, 1fr) minmax(320px, 480px); }
-body.layar-besar .board-wrap { max-width: calc(100vh - var(--topbar-h) - 100px); }
 
 /* ---------- halaman pendamping ---------- */
 .prose h2 { margin: 1.4em 0 0.5em; font-size: 1.1em; color: var(--hijau-tua); }
@@ -414,6 +410,43 @@ body.layar-besar .board-wrap { max-width: calc(100vh - var(--topbar-h) - 100px);
 .switch:checked { background: var(--hijau); }
 .switch:checked::after { transform: translateX(24px); }
 .switch:focus-visible { outline: 4px solid var(--kuning); outline-offset: 2px; }
+
+/* ---------- mode layar besar (layar interaktif / proyektor) ----------
+   Hanya berlaku di layar lebar (>= 1024 px). Di HP/tablet sakelar ini tidak mengubah tampilan. */
+@media (min-width: 1024px) {
+  body.layar-besar { --tap: 88px; --fs: 24px; --topbar-h: 76px; }
+  body.layar-besar main { max-width: none; padding: 12px 24px; }
+  body.layar-besar .keping { --k: 64px; }
+  body.layar-besar .papan-layout { grid-template-columns: auto minmax(380px, 680px); justify-content: center; gap: 28px; }
+  body.layar-besar .board-wrap { width: calc(100vh - var(--topbar-h) - 100px); max-width: calc(100vw - 640px); }
+  body.layar-besar .papan-head { margin-bottom: 8px; }
+  body.layar-besar .panel { gap: 12px; }
+  body.layar-besar .keping-palet { max-width: calc(var(--tap) * 1.1); }
+  body.layar-besar .prog-actions .btn { min-height: 72px; }
+  body.layar-besar .peta-row { gap: 16px; }
+}
+/* layar besar yang pendek (mis. proyektor 1366x768): ringkas supaya panel muat tanpa digulir */
+@media (min-width: 1024px) and (max-height: 900px) {
+  body.layar-besar { --tap: 68px; --fs: 20px; --topbar-h: 64px; }
+  body.layar-besar .keping { --k: 50px; }
+  body.layar-besar .papan-head { margin-bottom: 4px; }
+  body.layar-besar .papan-judul { font-size: 1.1em; }
+  body.layar-besar .panel { padding: 12px; gap: 8px; }
+  body.layar-besar .prog-row { margin-top: 4px; padding: 6px; min-height: 0; }
+  body.layar-besar .prog-msg { min-height: 0; margin: 2px 0 0; }
+  body.layar-besar .prog-msg:empty { display: none; }
+  body.layar-besar .prog-actions .btn { min-height: 56px; }
+  body.layar-besar .contoh { padding: 6px; }
+  body.layar-besar .contoh-slot .keping { --k: 36px; }
+  body.layar-besar .feedback { padding: 8px 12px; }
+}
+
+/* tombol fullscreen hanya tampil bila didukung peramban */
+.btn-fullscreen { display: none; }
+body.fs-ok .btn-fullscreen { display: inline-grid; }
+.btn-fullscreen .ic-exit { display: none; }
+body.is-fullscreen .btn-fullscreen .ic-enter { display: none; }
+body.is-fullscreen .btn-fullscreen .ic-exit { display: inline; }
 
 /* ---------- responsif ---------- */
 @media (max-width: 1023px) {

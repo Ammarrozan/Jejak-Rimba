@@ -109,7 +109,7 @@
     { key: "narasi", label: "Narasi suara", ket: "Instruksi dan soal dibacakan dalam bahasa Indonesia" },
     { key: "efek", label: "Efek suara", ket: "Bunyi saat menyusun keping, melangkah, menabrak, dan menang" },
     { key: "musik", label: "Musik latar", ket: "Musik lembut selama bermain (bawaan mati)" },
-    { key: "layarBesar", label: "Mode layar besar", ket: "Papan dan keping diperbesar untuk layar interaktif atau proyektor" },
+    { key: "layarBesar", label: "Mode layar besar", ket: "Papan dan keping diperbesar untuk layar interaktif atau proyektor (layar lebar), sekaligus masuk layar penuh" },
     { key: "lambat", label: "Animasi lambat", ket: "Tokoh berjalan lebih pelan agar mudah diikuti" }
   ];
 
@@ -140,6 +140,7 @@
     if (key === "narasi" && !el.checked) JR.stopSpeak();
     if (key === "efek" && el.checked) JR.sfx("klik");
     if (key === "narasi" && el.checked) JR.speak("Narasi suara menyala.");
+    if (key === "layarBesar" && window.innerWidth >= 1024) JR.toggleFullscreen(el.checked); // masuk/keluar layar penuh sekalian
     JR.applySettings();
   });
 
