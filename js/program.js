@@ -104,6 +104,7 @@
       this.items[blank].cmd = cmd;
       this.items[blank].filled = true;
       this.render(blank);
+      if (JR.sfx) JR.sfx("klik");
       return;
     }
     if (this.isFixed()) {
@@ -117,6 +118,7 @@
     }
     this.items.push({ cmd: cmd, locked: false });
     this.render(this.items.length - 1);
+    if (JR.sfx) JR.sfx("klik");
   };
 
   /** Hapus keping ke-i. Keping bawaan (locked) tidak bisa dihapus; keping isian "?" kembali kosong. */
@@ -126,6 +128,7 @@
     if (it.filled) { it.cmd = null; it.filled = false; }
     else this.items.splice(i, 1);
     this.render();
+    if (JR.sfx) JR.sfx("hapus");
   };
 
   /** Hapus keping terakhir yang bisa dihapus (untuk tombol Backspace). */
@@ -149,6 +152,7 @@
     i = Math.max(0, Math.min(i, this.items.length));
     this.items.splice(i, 0, { cmd: cmd, locked: false });
     this.render(i);
+    if (JR.sfx) JR.sfx("klik");
   };
 
   /** Pindahkan keping dari indeks `from` ke posisi sisip `to` (mode biasa). */
@@ -169,6 +173,7 @@
     it.cmd = cmd;
     it.filled = true;
     this.render(i);
+    if (JR.sfx) JR.sfx("klik");
     return true;
   };
 

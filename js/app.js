@@ -39,6 +39,25 @@
     JR.show("beranda", false);
   };
 
+  /** Sakelar suara di topbar: menyalakan/mematikan narasi + efek suara sekaligus. */
+  JR.toggleSuara = function () {
+    var nyala = !(JR.store.setting("narasi") || JR.store.setting("efek"));
+    JR.store.setting("narasi", nyala);
+    JR.store.setting("efek", nyala);
+    if (!nyala) { JR.stopSpeak(); JR.music(false); } else { JR.music(true); JR.sfx("klik"); }
+    syncSuara();
+  };
+
+  function syncSuara() {
+    var nyala = JR.store.setting("narasi") || JR.store.setting("efek");
+    var btn = $('[data-action="suara"]');
+    if (!btn) return;
+    btn.classList.toggle("is-off", !nyala);
+    btn.setAttribute("aria-label", nyala ? "Matikan suara" : "Nyalakan suara");
+    btn.setAttribute("aria-pressed", String(!nyala));
+  }
+  JR.syncSuara = syncSuara;
+
   JR.setMode = function (mode) {
     state.mode = mode === "pendamping" ? "pendamping" : "anak";
     document.body.classList.toggle("mode-anak", state.mode === "anak");
@@ -115,9 +134,12 @@
       '<div class="board-wrap" id="board"></div>' +
       '<div class="panel" id="panel">' +
       '<div class="panel-top"><p class="panel-narasi">' + t.narasi.replace("{tokoh}", lv.tokoh) + "</p>" +
+      '<div class="panel-top-btns">' +
+      '<button type="button" class="btn btn-small btn-dengar" data-action="dengar-misi" aria-label="Dengarkan petunjuk" title="Dengarkan">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>' +
       '<button type="button" class="btn btn-small btn-bantuan" data-action="bantuan" title="Bantuan">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>' +
-      '<span class="only-pendamping-inline">Bantuan</span></button></div>' +
+      '<span class="only-pendamping-inline">Bantuan</span></button></div></div>' +
       '<div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>' +
       (lv.tahap === "tiru" ? contohHTML(lv) : "") +
       '<div id="prog-host"></div></div>' +
@@ -131,9 +153,14 @@
     $('.screen[data-screen="papan"]').setAttribute("data-title", "Misi " + (JR.LEVELS.indexOf(lv) + 1));
     if (state.current === "hasil") { state.history = ["peta"]; JR.show("papan", false); }
     else JR.show("papan");
+    JR.speak(narasiMisi(lv));
     // Tahap Tiru: peragakan contoh sekali secara otomatis saat misi dibuka
     if (lv.tahap === "tiru") setTimeout(function () { if (state.level === lv && state.current === "papan") JR.playContoh(); }, 500);
   };
+
+  function narasiMisi(lv) {
+    return "Misi " + (JR.LEVELS.indexOf(lv) + 1) + ". " + lv.judul + ". " + namaTahap(lv.tahap).narasi.replace("{tokoh}", lv.tokoh);
+  }
 
   /**
    * Program awal tahap Lengkapi: keping acuan terkunci, slot pada `kosong` menjadi "?".
@@ -273,10 +300,13 @@
       "</div></div>";
     state.history = ["peta"]; // Kembali dari Hasil menuju Peta Misi
     JR.show("hasil", false);
+    JR.sfx("bintang");
+    JR.speak("Hore! Misi " + (idx + 1) + " selesai! Kamu dapat " + n + " bintang. Sekarang coba di papan klik-klak!");
     $('[data-action="back"]').style.visibility = "visible";
   };
 
   document.addEventListener("jr:screen", function (e) {
+    if (JR.stopSpeak) JR.stopSpeak();
     if (e.detail.name === "peta") JR.renderPeta();
     if (e.detail.name === "kuis") JR.Quiz.start();
     if (e.detail.name !== "papan" && JR.board) { JR.board.stop(); if (JR.program) JR.program.setBusy(false); }
@@ -297,6 +327,7 @@
     box.className = "feedback feedback-" + kind;
     box.textContent = text;
     box.hidden = false;
+    JR.speak(text);
   };
 
   /** Pesan untuk setiap hasil engine (Bagian 6.2 spesifikasi). */
@@ -332,8 +363,9 @@
     B.reset();
     JR.feedback(null);
     P.setBusy(true);
-    B.animate(res, program, function (i) { P.mark(i); }, function () {
+    B.animate(res, program, function (i) { P.mark(i); JR.sfx("langkah"); }, function () {
       P.setBusy(false);
+      JR.sfx(res.outcome === "success" ? "menang" : res.outcome === "collision" ? "tabrak" : "hapus");
       P.mark(res.outcome === "collision" ? res.at : null, "is-crash");
       JR.feedback(res.outcome, JR.pesanHasil(res, lv, program));
       if (res.outcome === "success") {
@@ -369,6 +401,8 @@
       case "lihat-contoh": return JR.playContoh();
       case "bantuan": return JR.bantuan();
       case "dengar": return JR.Quiz.ulangiSuara();
+      case "dengar-misi": return state.level && JR.speak(narasiMisi(state.level));
+      case "suara": return JR.toggleSuara();
       case "kuis-lanjut": return JR.Quiz.lanjut();
       case "kuis-ulang": return JR.Quiz.start();
       case "mode-anak": JR.setMode("anak"); return JR.show("peta");
@@ -390,6 +424,7 @@
   });
 
   document.addEventListener("DOMContentLoaded", function () {
+    syncSuara();
     JR.setMode("anak");
     JR.show("beranda", false);
     if (typeof JR.verifyLevels === "function") JR.verifyLevels();

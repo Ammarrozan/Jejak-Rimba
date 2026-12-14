@@ -255,6 +255,12 @@ main { max-width: 1280px; margin: 0 auto; padding: 16px; }
 }
 .panel-narasi { margin: 0; font-weight: 600; }
 .panel-top { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.panel-top-btns { display: flex; gap: 8px; flex: none; }
+.btn-suara .mute { display: none; }
+.btn-suara.is-off .wave { display: none; }
+.btn-suara.is-off .mute { display: inline; }
+body.no-voice .btn-dengar { display: none; }
+body.no-voice .panel-narasi, body.no-voice .quiz-teks { font-size: 1.15em; }
 .btn-bantuan { flex: none; background: #FFF6DA; color: #6B5200; border: 2px solid var(--kuning); min-width: 48px; }
 .btn-bantuan svg { fill: none; stroke: currentColor; stroke-width: 2; width: 1.3em; height: 1.3em; }
 body.mode-anak .only-pendamping-inline { display: none; }
