@@ -33,6 +33,8 @@
 
     // bidak: <g.pawn> untuk posisi, <g.pawn-face> untuk arah hadap (dibalik saat ke kiri)
     var art = lv.tokoh === "orangutan" ? JR.Art.orangutan() : JR.Art.badak();
+    // bidak bayangan untuk memperagakan contoh (tahap Tiru)
+    parts.push('<g class="ghost" aria-hidden="true"><g class="ghost-face">' + art + "</g></g>");
     parts.push('<g class="pawn"><g class="pawn-face">' + art + "</g></g>");
 
     el.innerHTML =
@@ -44,6 +46,8 @@
 
     this.pawn = el.querySelector(".pawn");
     this.face = el.querySelector(".pawn-face");
+    this.ghost = el.querySelector(".ghost");
+    this.ghostFace = el.querySelector(".ghost-face");
     this.reset();
   }
 
@@ -67,6 +71,53 @@
   Board.prototype.stop = function () {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+    this.hideGhost();
+  };
+
+  /** Letakkan bidak bayangan. */
+  Board.prototype.placeGhost = function (x, y, cmd) {
+    this.ghost.style.transform = "translate(" + x * CELL + "px," + y * CELL + "px)";
+    if (cmd === "kiri") this.ghostFace.setAttribute("transform", "translate(100 0) scale(-1 1)");
+    else if (cmd === "kanan") this.ghostFace.removeAttribute("transform");
+  };
+
+  Board.prototype.hideGhost = function () {
+    if (!this.ghost) return;
+    this.el.classList.remove("is-demo");
+    this.ghost.classList.remove("is-on");
+  };
+
+  /**
+   * Peragakan contoh dengan bidak bayangan (bidak asli tetap di petak mulai).
+   * onStep(i) dipanggil untuk setiap keping contoh; done() setelah selesai.
+   */
+  Board.prototype.demo = function (program, onStep, done) {
+    var self = this, res = JR.run(this.lv, program), i = 0, ms = JR.stepMs();
+    this.stop();
+    this.place(this.lv.start[0], this.lv.start[1], "kanan");
+    this.ghost.style.transition = "none";
+    this.placeGhost(this.lv.start[0], this.lv.start[1], "kanan");
+    void this.ghost.getBoundingClientRect(); // terapkan posisi awal sebelum transisi dinyalakan
+    this.ghost.style.transition = "";
+    this.ghost.style.transitionDuration = ms + "ms";
+    this.ghost.classList.add("is-on");
+    this.el.classList.add("is-demo");
+
+    function next() {
+      if (i < res.steps.length) {
+        var st = res.steps[i++];
+        onStep(st.at);
+        self.placeGhost(st.x, st.y, st.cmd);
+        self.timer = setTimeout(next, ms);
+        return;
+      }
+      self.timer = setTimeout(function () {
+        self.hideGhost();
+        self.timer = null;
+        done();
+      }, ms + 250);
+    }
+    this.timer = setTimeout(next, 250);
   };
 
   /**

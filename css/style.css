@@ -230,6 +230,19 @@ body.mode-anak .palet-label { font-size: 0.75em; }
 
 body.layar-besar .keping { --k: 72px; }
 
+/* ---------- tahap Tiru: contoh & bidak bayangan ---------- */
+.contoh { padding: 10px; border-radius: var(--radius-sm); background: #EEF4FF; border: 2px dashed #9EC2F7; }
+.contoh .prog-label { color: #1E5BB8; }
+.contoh-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.contoh-slot .keping { --k: 44px; opacity: 0.55; cursor: default; box-shadow: none; }
+.contoh-slot.is-active .keping { opacity: 1; outline: 4px solid var(--kuning); outline-offset: 2px; transform: translateY(-3px); }
+.btn-small { min-height: 40px; padding: 0 14px; font-size: 0.8em; box-shadow: none; }
+.btn-contoh { background: #2F80ED; color: var(--putih); }
+.btn-contoh svg { fill: none; stroke: currentColor; stroke-width: 2.2; }
+.ghost { opacity: 0; transition: transform 0.45s ease-in-out, opacity 0.2s; pointer-events: none; }
+.ghost.is-on { opacity: 0.5; }
+.board-wrap.is-demo .pawn { opacity: 0.35; }
+
 /* ---------- seret (drag and drop) ---------- */
 .keping { touch-action: none; user-select: none; -webkit-user-select: none; }
 .keping svg { pointer-events: none; }

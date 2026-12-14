@@ -81,6 +81,7 @@
       '<div class="board-wrap" id="board"></div>' +
       '<div class="panel" id="panel"><p class="panel-narasi">' + t.narasi.replace("{tokoh}", lv.tokoh) + "</p>" +
       '<div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>' +
+      (lv.tahap === "tiru" ? contohHTML(lv) : "") +
       '<div id="prog-host"></div></div>' +
       "</div>";
     JR.board = new JR.Board($("#board"), lv);
@@ -90,6 +91,42 @@
     });
     $('.screen[data-screen="papan"]').setAttribute("data-title", "Misi " + (JR.LEVELS.indexOf(lv) + 1));
     JR.show("papan");
+    // Tahap Tiru: peragakan contoh sekali secara otomatis saat misi dibuka
+    if (lv.tahap === "tiru") setTimeout(function () { if (state.level === lv && state.current === "papan") JR.playContoh(); }, 500);
+  };
+
+  /** Baris contoh (tahap Tiru): keping redup yang tidak bisa disentuh + tombol Lihat contoh. */
+  function contohHTML(lv) {
+    return '<div class="contoh">' +
+      '<div class="prog-head"><span class="prog-label">Contoh</span>' +
+      '<button type="button" class="btn btn-small btn-contoh" data-action="lihat-contoh">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' +
+      "Lihat contoh</button></div>" +
+      '<div class="contoh-row" aria-label="Contoh program">' +
+      lv.acuan.map(function (c) {
+        return '<span class="contoh-slot">' + JR.kepingHTML(c, "keping-contoh", 'tabindex="-1" disabled') + "</span>";
+      }).join("") + "</div></div>";
+  }
+
+  /** Jalankan peragaan contoh: bidak bayangan berjalan, keping contoh disorot satu per satu. */
+  JR.playContoh = function () {
+    var lv = state.level, P = JR.program, B = JR.board;
+    if (!lv || !lv.acuan || !P || !B || P.busy) return;
+    var slots = document.querySelectorAll(".contoh-slot");
+    var btn = $(".btn-contoh");
+    function mark(i) {
+      for (var k = 0; k < slots.length; k++) slots[k].classList.toggle("is-active", k === i);
+    }
+    JR.feedback(null);
+    P.mark(null);
+    P.setBusy(true);
+    if (btn) btn.disabled = true;
+    B.demo(lv.acuan, mark, function () {
+      mark(-1);
+      P.setBusy(false);
+      if (btn) btn.disabled = false;
+      JR.feedback("info", "Sekarang giliranmu: susun keping yang sama, lalu tekan Jalankan.");
+    });
   };
 
   document.addEventListener("jr:screen", function (e) {
@@ -171,6 +208,7 @@
 
     switch (action) {
       case "back": return JR.back();
+      case "lihat-contoh": return JR.playContoh();
       case "mode-anak": JR.setMode("anak"); return JR.show("peta");
       case "mode-pendamping": JR.setMode("pendamping"); return JR.show("menu-pendamping");
     }
