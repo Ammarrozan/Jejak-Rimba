@@ -79,9 +79,11 @@
       "</div>" +
       '<div class="papan-layout">' +
       '<div class="board-wrap" id="board"></div>' +
-      '<div class="panel" id="panel"><p class="panel-narasi">' + t.narasi.replace("{tokoh}", lv.tokoh) + "</p></div>" +
+      '<div class="panel" id="panel"><p class="panel-narasi">' + t.narasi.replace("{tokoh}", lv.tokoh) + "</p>" +
+      '<div id="prog-host"></div></div>' +
       "</div>";
     JR.board = new JR.Board($("#board"), lv);
+    JR.program = new JR.Program($("#prog-host"), lv);
     $('.screen[data-screen="papan"]').setAttribute("data-title", "Misi " + (JR.LEVELS.indexOf(lv) + 1));
     JR.show("papan");
   };
@@ -110,9 +112,17 @@
     }
   });
 
-  // Escape = Kembali
+  // Papan ketik: Escape = Kembali; di layar Papan: panah = tambah keping, Backspace = hapus, Enter = jalankan
+  var ARROW = { ArrowUp: "atas", ArrowDown: "bawah", ArrowLeft: "kiri", ArrowRight: "kanan" };
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && state.current !== "beranda") JR.back();
+    if (e.key === "Escape" && state.current !== "beranda") return JR.back();
+    if (state.current !== "papan" || !JR.program || JR.program.busy) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (ARROW[e.key]) { e.preventDefault(); return JR.program.add(ARROW[e.key]); }
+    if (e.key === "Backspace") { e.preventDefault(); return JR.program.removeLast(); }
+    if (e.key === "Enter" && typeof JR.runProgram === "function" && !e.target.closest("button")) {
+      e.preventDefault(); return JR.runProgram();
+    }
   });
 
   document.addEventListener("DOMContentLoaded", function () {
