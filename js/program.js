@@ -175,6 +175,9 @@
   /** Isi awal program (dipakai tahap Lengkapi). */
   Program.prototype.setItems = function (items) {
     this.items = items;
+    var fixed = this.isFixed();
+    this.host.querySelector(".prog-label").textContent = fixed ? "Program (isi tanda tanya)" : "Program";
+    this.host.querySelector('[data-prog="clear"]').textContent = fixed ? "Kosongkan isian" : "Hapus semua";
     this.render();
   };
 
@@ -214,7 +217,13 @@
     this.row.innerHTML = html;
 
     var n = this.items.filter(function (it) { return it.cmd !== null; }).length;
-    this.count.textContent = n + " / " + JR.MAX_TILES;
+    if (this.isFixed()) {
+      var slots = this.items.filter(function (it) { return it.filled !== undefined; });
+      var done = slots.filter(function (it) { return it.cmd !== null; }).length;
+      this.count.textContent = "terisi " + done + " / " + slots.length;
+    } else {
+      this.count.textContent = n + " / " + JR.MAX_TILES;
+    }
     this.say("");
     var runBtn = this.host.querySelector(".btn-run");
     runBtn.disabled = this.busy || n === 0 || typeof JR.runProgram !== "function";

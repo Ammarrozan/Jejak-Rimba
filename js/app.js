@@ -89,11 +89,22 @@
       onChange: function () { if (JR.board && !(JR.program && JR.program.busy)) { JR.board.reset(); JR.feedback(null); } },
       onReset: function () { JR.board.reset(); JR.program.mark(null); JR.feedback(null); }
     });
+    if (lv.tahap === "lengkapi") JR.program.setItems(itemsLengkapi(lv));
     $('.screen[data-screen="papan"]').setAttribute("data-title", "Misi " + (JR.LEVELS.indexOf(lv) + 1));
     JR.show("papan");
     // Tahap Tiru: peragakan contoh sekali secara otomatis saat misi dibuka
     if (lv.tahap === "tiru") setTimeout(function () { if (state.level === lv && state.current === "papan") JR.playContoh(); }, 500);
   };
+
+  /**
+   * Program awal tahap Lengkapi: keping acuan terkunci, slot pada `kosong` menjadi "?".
+   * Slot isian punya `filled` (false/true) supaya Program tahu panjangnya tetap.
+   */
+  function itemsLengkapi(lv) {
+    return lv.acuan.map(function (c, i) {
+      return lv.kosong.indexOf(i) >= 0 ? { cmd: null, locked: false, filled: false } : { cmd: c, locked: true };
+    });
+  }
 
   /** Baris contoh (tahap Tiru): keping redup yang tidak bisa disentuh + tombol Lihat contoh. */
   function contohHTML(lv) {
