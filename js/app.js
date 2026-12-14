@@ -82,9 +82,22 @@
               '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>') + "</span>" +
             '<span class="peta-misi-judul">' + lv.judul + "</span>" +
             JR.starsHTML(JR.store.stars(lv.id)) + "</button>";
-        }).join("") + "</div></section>";
+        }).join("") + "</div></section>" +
+        (t.id === "tiru" ? kuisCard() : "");
     }).join("");
   };
+
+  /** Kartu Kuis: terbuka setelah semua misi tahap Tiru berbintang (mode Pendamping: selalu). */
+  function kuisCard() {
+    var tiru = JR.LEVELS.filter(function (lv) { return lv.tahap === "tiru"; });
+    var open = state.mode === "pendamping" || tiru.every(function (lv) { return JR.store.stars(lv.id) > 0; });
+    var q = JR.store.get().quiz;
+    return '<button type="button" class="peta-kuis' + (open ? "" : " is-locked") + '"' + (open ? ' data-go="kuis"' : " disabled") + ">" +
+      '<span class="peta-kuis-ikon" aria-hidden="true">?</span>' +
+      '<span class="peta-kuis-teks"><strong>Kuis Rimba</strong><span>' +
+      (open ? (q.done ? "Skor terbaik: " + q.best + " dari " + JR.SOAL.length : "6 soal bergambar") : "Selesaikan misi 1–3 dulu") +
+      "</span></span></button>";
+  }
 
   /** Buka satu misi di layar Papan. */
   JR.openLevel = function (id) {
@@ -265,6 +278,7 @@
 
   document.addEventListener("jr:screen", function (e) {
     if (e.detail.name === "peta") JR.renderPeta();
+    if (e.detail.name === "kuis") JR.Quiz.start();
     if (e.detail.name !== "papan" && JR.board) { JR.board.stop(); if (JR.program) JR.program.setBusy(false); }
   });
 
@@ -354,6 +368,9 @@
       case "back": return JR.back();
       case "lihat-contoh": return JR.playContoh();
       case "bantuan": return JR.bantuan();
+      case "dengar": return JR.Quiz.ulangiSuara();
+      case "kuis-lanjut": return JR.Quiz.lanjut();
+      case "kuis-ulang": return JR.Quiz.start();
       case "mode-anak": JR.setMode("anak"); return JR.show("peta");
       case "mode-pendamping": JR.setMode("pendamping"); return JR.show("menu-pendamping");
     }
